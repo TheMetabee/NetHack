@@ -1808,11 +1808,9 @@ mon_givit(struct monst *mtmp, struct permonst *ptr)
          *
          * A monster being invisible gains no benefit against other
          * monsters, and an invisible pet when hero can't see invisible
-         * is a nuisance at best, so this is probably detrimental.
-         * Players will just have to live with it if they want to be
-         * able to have pets gain intrinsics from eating corpses.
+         * is a nuisance at best, so pets don't become invisible.
          */
-        if (!mtmp->perminvis || mtmp->invis_blkd) {
+        if (!mtmp->mtame && (!mtmp->perminvis || mtmp->invis_blkd)) {
             char mtmpbuf[BUFSZ];
 
             Strcpy(mtmpbuf, Monnam(mtmp));
