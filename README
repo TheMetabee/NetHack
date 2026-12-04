@@ -60,6 +60,16 @@ Themed rooms are kept.
 Playtesting
 -----------
 
+Download a build from this repository's Releases page and unpack it into
+a new folder.
+
+  Windows: run NetHackW.exe (tiles) or NetHack.exe (text).  Saves, bones
+  and scores stay in that folder.
+
+  Linux (x86_64): run ./play.sh.  It needs the ncurses and libuuid
+  libraries.  Saves, bones and scores stay in that folder, but your
+  ~/.nethackrc is shared with any other NetHack you have.
+
 Please start a new game.  Saved games and bones files from other builds
 can carry over behaviour that this fork changes.
 
@@ -68,20 +78,24 @@ include what you did, what happened, what you expected, and the output of
 #version.
 
 
-Building on Windows
--------------------
+Building the packages
+---------------------
 
-With Visual Studio 2022, run this from the top of the source tree:
+Run these from the top of the source tree.  Each writes its package to
+packaging/out.
 
-    msbuild sys\windows\vs\NetHack.sln /m /p:Configuration=Release /p:Platform=x64
+  Windows, with Visual Studio 2022 (the build downloads pdcursesmod the
+  first time):
 
-Run it from a "Developer PowerShell for VS 2022" so that msbuild is found.
-The build downloads pdcursesmod the first time.  It writes the programs to
-binary\Release\x64 and a distributable zip file to vspackage.  Unpack the
-zip file to play.
+      .\packaging\package-windows.ps1
+
+  Linux, with gcc, make, groff and the ncurses and uuid development files:
+
+      sh packaging/package-linux.sh
 
 For other platforms, follow the instructions in sys/*/Install.* or
-sys/unix/NewInstall.unx.  These changes have only been tested on Windows.
+sys/unix/NewInstall.unx.  The changes have been playtested only on
+Windows.
 
 
 Source, license and changes
