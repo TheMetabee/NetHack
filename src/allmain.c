@@ -619,8 +619,6 @@ regen_pw(int wtcap)
     }
 }
 
-#define U_CAN_REGEN() (Regeneration || (Sleepy && u.usleep))
-
 /* maybe recover some lost health (or lose some when an eel out of water) */
 staticfn void
 regen_hp(int wtcap)
@@ -641,7 +639,7 @@ regen_hp(int wtcap)
                 && (!Half_physical_damage || !(svm.moves % 2L)))
                 heal = -1;
         } else if (u.mh < u.mhmax) {
-            if (U_CAN_REGEN() || (encumbrance_ok && !(svm.moves % 20L)))
+            if (Regeneration || (encumbrance_ok && !(svm.moves % 20L)))
                 heal = 1;
         }
         if (heal) {
@@ -656,13 +654,26 @@ regen_hp(int wtcap)
            no !Upolyd check here, so poly'd hero recovered lost u.uhp
            once u.mh reached u.mhmax; that may have been convenient
            for the player, but it didn't make sense for gameplay...] */
-        if (u.uhp < u.uhpmax && (encumbrance_ok || U_CAN_REGEN())) {
-            heal = (u.ulevel + (int)ACURR(A_CON)) > rn2(100);
+        if (u.uhp < u.uhpmax && (encumbrance_ok || Regeneration)) {
+            if (u.ulevel > 9) {
+                if (!(svm.moves % 3L)) {
+                    int Con = (int) ACURR(A_CON);
 
-            if (U_CAN_REGEN())
-                heal += 1;
-            if (Sleepy && u.usleep)
-                heal++;
+                    if (Con <= 12) {
+                        heal = 1;
+                    } else {
+                        heal = rnd(Con);
+                        if (heal > u.ulevel - 9)
+                            heal = u.ulevel - 9;
+                    }
+                }
+            } else { /* u.ulevel <= 9 */
+                if (!(svm.moves
+                      % (long) ((MAXULEV + 12) / (u.ulevel + 2) + 1)))
+                    heal = 1;
+            }
+            if (Regeneration && !heal)
+                heal = 1;
 
             if (heal) {
                 disp.botl = TRUE;
@@ -678,8 +689,6 @@ regen_hp(int wtcap)
     if (reached_full)
         interrupt_multi("You are in full health.");
 }
-
-#undef U_CAN_REGEN
 
 void
 stop_occupation(void)
