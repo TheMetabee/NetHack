@@ -1308,7 +1308,7 @@ movemon_singlemon(struct monst *mtmp)
     }
 
     /* continue if the monster died fighting */
-    if (Conflict && !mtmp->iswiz && m_canseeu(mtmp)) {
+    if (Conflict && !mtmp->iswiz && mtmp->mcansee) {
         /* Note:
          *  Conflict does not take effect in the first round.
          *  Therefore, A monster when stepping into the area will
@@ -1317,7 +1317,7 @@ movemon_singlemon(struct monst *mtmp)
          *  The call to fightm() must be _last_.  The monster might
          *  have died if it returns 1.
          */
-        if (cansee(mtmp->mx, mtmp->my)
+        if (couldsee(mtmp->mx, mtmp->my)
             && (mdistu(mtmp) <= BOLT_LIM * BOLT_LIM)
             && fightm(mtmp))
             return FALSE; /* mon might have died */
