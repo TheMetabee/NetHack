@@ -2077,7 +2077,7 @@ extern boolean hits_bars(struct obj **, coordxy, coordxy, coordxy, coordxy,
 
 /* ### muse.c ### */
 
-extern boolean find_defensive(struct monst *, boolean) NONNULLARG1;
+extern boolean find_defensive(struct monst *) NONNULLARG1;
 extern int use_defensive(struct monst *) NONNULLARG1;
 extern int rnd_defensive_item(struct monst *) NONNULLARG1;
 extern boolean find_offensive(struct monst *) NONNULLARG1;

@@ -22,7 +22,6 @@ staticfn void mquaffmsg(struct monst *, struct obj *) NONNULLPTRS;
 staticfn boolean m_use_healing(struct monst *);
 staticfn boolean m_sees_sleepy_soldier(struct monst *);
 staticfn void m_tele(struct monst *, boolean, boolean, int);
-staticfn boolean m_next2m(struct monst *);
 staticfn void reveal_trap(struct trap *, boolean);
 staticfn int mon_escape(struct monst *, boolean);
 staticfn boolean linedup_chk_corpse(coordxy, coordxy);
@@ -412,33 +411,10 @@ m_tele(
     }
 }
 
-/* return TRUE if monster mtmp has another monster next to it.
- * Called from find_defensive() where it is limited to Is_knox()
- * only, otherwise you could trap two monsters next to each other
- * in a boulder fort, and they would be happy to stay in there. */
-staticfn boolean
-m_next2m(struct monst *mtmp)
-{
-    coordxy x, y;
-    struct monst *m2;
-
-    if (DEADMONSTER(mtmp) || mon_offmap(mtmp))
-        return FALSE;
-
-    for (x = mtmp->mx - 1; x <= mtmp->mx + 1; x++)
-        for (y = mtmp->my - 1; y <= mtmp->my + 1; y++) {
-            if (!isok(x,y))
-                continue;
-            if ((m2 = m_at(x, y)) && m2 != mtmp)
-                return TRUE;
-        }
-    return FALSE;
-}
-
 /* Select a defensive item/action for a monster.  Returns TRUE iff one is
    found. */
 boolean
-find_defensive(struct monst *mtmp, boolean tryescape)
+find_defensive(struct monst *mtmp)
 {
     struct obj *obj;
     struct trap *t;
@@ -453,10 +429,7 @@ find_defensive(struct monst *mtmp, boolean tryescape)
 
     if (is_animal(mtmp->data) || mindless(mtmp->data))
         return FALSE;
-    if (!tryescape && dist2(x, y, mtmp->mux, mtmp->muy) > 25)
-        return FALSE;
-    if (tryescape && Is_knox(&u.uz)
-        && !m_next2u(mtmp) && m_next2m(mtmp))
+    if (dist2(x, y, mtmp->mux, mtmp->muy) > 25)
         return FALSE;
     if (u.uswallow && stuck)
         return FALSE;
@@ -539,20 +512,17 @@ find_defensive(struct monst *mtmp, boolean tryescape)
             }
     }
 
-    if (!tryescape) {
-        /* do we try to heal? */
-        fraction = u.ulevel < 10 ? 5 : u.ulevel < 14 ? 4 : 3;
-        if (mtmp->mhp >= mtmp->mhpmax
-            || (mtmp->mhp >= 10 && mtmp->mhp * fraction >= mtmp->mhpmax))
-            return FALSE;
+    fraction = u.ulevel < 10 ? 5 : u.ulevel < 14 ? 4 : 3;
+    if (mtmp->mhp >= mtmp->mhpmax
+        || (mtmp->mhp >= 10 && mtmp->mhp * fraction >= mtmp->mhpmax))
+        return FALSE;
 
-        if (mtmp->mpeaceful) {
-            if (!nohands(mtmp->data)) {
-                if (m_use_healing(mtmp))
-                    return TRUE;
-            }
-            return FALSE;
+    if (mtmp->mpeaceful) {
+        if (!nohands(mtmp->data)) {
+            if (m_use_healing(mtmp))
+                return TRUE;
         }
+        return FALSE;
     }
 
     if (stuck || immobile || mtmp->mtrapped) {

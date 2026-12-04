@@ -747,7 +747,7 @@ dochug(struct monst *mtmp)
     distfleeck(mtmp, &inrange, &nearby, &scared);
 
     /* search for and potentially use defensive or miscellaneous items. */
-    if (find_defensive(mtmp, FALSE)) {
+    if (find_defensive(mtmp)) {
         if (use_defensive(mtmp) != 0)
             return 1;
     } else if (find_misc(mtmp)) {
@@ -1881,11 +1881,8 @@ m_move(struct monst *mtmp, int after)
         coord *mtrk;
 
         cnt = mfndpos(mtmp, &mfp, flag);
-        if (cnt == 0 && !is_unicorn(mtmp->data)) {
-            if (find_defensive(mtmp, TRUE) && use_defensive(mtmp))
-                return MMOVE_DONE;
+        if (cnt == 0 && !is_unicorn(mtmp->data))
             return MMOVE_NOMOVES;
-        }
         chcnt = 0;
         jcnt = min(MTSZ, cnt - 1);
         chi = -1;
